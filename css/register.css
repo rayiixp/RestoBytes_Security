@@ -1,0 +1,338 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('../images/img.jpg') no-repeat center/cover;
+}
+
+header {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    padding: 1rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 2rem;
+}
+
+.prospect-name {
+    font-family: 'Lobster', cursive;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: white;
+}
+
+.prospect-name span {
+    font-family: 'Lobster', cursive;
+    color: #e66a32;
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+    gap: 2rem;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+nav a:hover {
+    color: #ffd9a0;
+}
+
+main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0.5rem;
+    height: calc(100vh - 116px);
+}
+
+.wrapper {
+    background: rgba(45, 27, 6, 0.85);
+    border-radius: 20px;
+    backdrop-filter: blur(20px);
+    padding: 1rem 2rem;
+    width: 70%;
+    max-width: 1400px;
+    height: 100%;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    color: #fff2df;
+}
+
+form h1 {
+    font-size: 1.8rem;
+    text-align: center;
+    margin-bottom: 1rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+form h2, p {
+  color: white;
+}
+
+.progress-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    position: relative;
+    padding: 0 2rem;
+}
+
+.progress-bar .step {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+}
+
+.progress-bar .step .circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #4a4a4a;
+    color: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    border: 3px solid #666;
+    transition: all 0.3s ease;
+}
+
+.progress-bar .step.active .circle {
+    background-color: #fff2df;
+}
+
+.progress-bar .step p {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.progress-line {
+    position: absolute;
+    top: 20px;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background-color: #666;
+    z-index: 0;
+}
+
+.progress-line-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background-color: #fff2df;
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+
+.form-section {
+    display: none;
+}
+
+.form-section.active {
+    display: block;
+}
+
+.form-section h2 {
+    font-size: 1.2rem;
+    margin-bottom: 0.8rem;
+    text-align: left;
+    font-weight: 500;
+}
+
+#auth-questions h2 {
+    text-align: left;
+    font-size: 1.8rem;
+    margin-bottom: 2.5rem;
+}
+
+.form-grid {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+#personal-info .form-grid {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+#address-info .form-grid {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+#account-info .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+#auth-questions .form-grid {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+
+.input-box {
+    position: relative;
+}
+
+.input-box label {
+    display: block;
+    color: white;
+    margin-bottom: 0.3rem;
+    font-weight: 500;
+    font-size: 0.85rem;
+}
+
+.input-box input {
+    width: 100%;
+    height: 35px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 10px;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.7);
+    padding: 0 15px;
+    outline: none;
+}
+
+.input-box input::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.input-box select {
+    width: 100%;
+    height: 35px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 10px;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.7);
+    padding: 0 15px;
+    outline: none;
+    appearance: none;
+
+    background-image: url("data:image/svg+xml;utf8,<svg fill='gray' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    background-size: 20px;
+}
+
+.input-box input:focus,
+.input-box select:focus {
+    border-color: #ffd9a0;
+}
+
+.password-container {
+    position: relative;
+}
+
+.show-password {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+    filter: invert(1);
+}
+
+.password-strength {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.form-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+}
+
+.btn {
+    width: 100px;
+    height: 35px;
+    background: transparent;
+    border: 1px solid #fff2df;
+    border-radius: 17px;
+    color: #fff2df;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn:hover {
+    background: #fff2df;
+    color: #453823;
+}
+
+.btn:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+
+.register-link {
+    text-align: center;
+    margin-top: 1.5rem;
+}
+
+.register-link a {
+    color: #ffd9a0;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.error-msg {
+    color: #ff4757;
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+    display: block;
+    height: 0.8rem;
+}
+
+.required {
+    color: red;
+}
+
+select option {
+  background-color: #3b2e1e; /* same as dropdown background */
+  color: #fff;               /* white text color */
+}
+
+footer {
+    background: #2b2b2b;
+    color: white;
+    text-align: center;
+    padding: 1rem;
+    margin-top: auto;
+}
