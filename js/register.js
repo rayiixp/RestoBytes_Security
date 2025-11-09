@@ -123,8 +123,26 @@ document.addEventListener("DOMContentLoaded", () => {
         checkUsernameAvailability(this.value);
     });
 
+    const emailInput = document.getElementById("email");
+    emailInput.addEventListener("blur", function () {
+        checkEmailAvailability(this.value);
+    });
+
     idInput.addEventListener("blur", function () {
         checkIdAvailability(this.value);
+    });
+
+    const otherExtensionInput = document.getElementById("other-extension");
+
+    extensionSelect.addEventListener("change", function () {
+        if (this.value === "I") {
+            otherExtensionInput.style.display = "block";
+            otherExtensionInput.required = true;
+        } else {
+            otherExtensionInput.style.display = "none";
+            otherExtensionInput.required = false;
+            document.getElementById("ext-error").textContent = "";
+        }
     });
 
     form.addEventListener("submit", (e) => {
@@ -188,6 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
             case 'middle_name': return 'mname-error';
             case 'last_name': return 'lname-error';
             case 'extension_name': return 'ext-error';
+            case 'other_extension': return 'ext-error';
             case 'birthdate': return 'birth-error';
             case 're_password': return 'repass-error';
             default: return fieldName.replace('_', '') + '-error';
@@ -204,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let errorMessage = "";
 
-        if (["first_name", "middle_name", "last_name"].includes(fieldName)) {
+        if (["first_name", "middle_name", "last_name", "other_extension"].includes(fieldName)) {
             errorMessage = validateName(value, fieldName);
         }
         if (fieldName === "id_no") {
@@ -220,10 +239,16 @@ document.addEventListener("DOMContentLoaded", () => {
             errorMessage = validateEmail(value);
         }
         if (fieldName === "birthdate" && !value) {
-            errorMessage = "This field is required";
+            errorMessage = "Birthdate is required";
+        }
+        if (fieldName === "age" && !field.value) {
+            errorMessage = "Age is required";
         }
         if (fieldName === "username" && !value) {
-            errorMessage = "This field is required";
+            errorMessage = "Username is required";
+        }
+        if (fieldName === "age" && !field.value) {
+            errorMessage = "Age is required";
         }
         if (fieldName === "password") {
             errorMessage = validatePassword(value);
@@ -235,7 +260,11 @@ document.addEventListener("DOMContentLoaded", () => {
             errorMessage = validateAuthQuestion(value, fieldName);
         }
         if (field.tagName === 'SELECT' && !value && field.hasAttribute('required')) {
-            errorMessage = "This field is required";
+            if(fieldName === 'sex') {
+                errorMessage = "Sex is required";
+            } else {
+                errorMessage = "This field is required";
+            }
         }
 
         const currentError = errorElement.textContent;
@@ -250,7 +279,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function validateName(value, fieldName) {
         const isOptional = fieldName === "middle_name";
-        if (!value && !isOptional) return "This field is required";
+        if (!value && !isOptional) {
+            if (fieldName === 'first_name') return "First name is required";
+            if (fieldName === 'last_name') return "Last name is required";
+        }
         if (!value && isOptional) return "";
         if (/[^a-zA-Z\s]/.test(value)) return "Special characters are not allowed";
         if (/\d[a-zA-Z]/.test(value)) return "Numbers followed by letters are not allowed";
@@ -283,7 +315,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function validateZipCode(value) {
-        if (!value) return "Zip code is required";
+        if (!value) return "Zip Code is required";
         if (value && !/^\d{4,6}$/.test(value)) return "Zip code must be 4-6 digits";
         return "";
     }
@@ -311,7 +343,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function validateAuthQuestion(value, fieldName) {
-        if (!value) return `Answer for question is required`;
+        if (!value) {
+            if(fieldName === 'question1') return "Question 1 is required";
+            if(fieldName === 'question2') return "Question 2 is required";
+            if(fieldName === 'question3') return "Question 3 is required";
+        }
         return "";
     }
 
@@ -361,6 +397,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             })
             .catch(error => console.error('Error checking ID:', error));
+    }
+
+    function checkEmailAvailability(email) {
+        if (!email) return;
+        fetch(`php/check_email.php?email=${encodeURIComponent(email)}`)
+            .then(response => response.json())
+            .then(data => {
+                const errorElement = document.getElementById("email-error");
+                if (data.exists) {
+                    errorElement.textContent = "Email address already exists";
+                } else {
+                    if (errorElement.textContent === "Email address already exists") {
+                        errorElement.textContent = "";
+                    }
+                }
+            })
+            .catch(error => console.error('Error checking email:', error));
     }
 
     function validateSection(section) {
