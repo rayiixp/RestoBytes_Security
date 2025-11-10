@@ -330,9 +330,6 @@ document.addEventListener("DOMContentLoaded", () => {
     function validatePassword(value) {
         if (!value) return "Password is required";
         if (value.length < 8) return "Password must be at least 8 characters long";
-        if (!/[a-zA-Z]/.test(value) || !/\d/.test(value) || !/[^a-zA-Z\d]/.test(value)) {
-            return "Password must contain letters, numbers, and symbols.";
-        }
         return "";
     }
 
@@ -352,19 +349,23 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function checkPasswordStrength(password) {
-        let score = 0;
-        if (password.length >= 8) score++;
-        if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
-        if (/\d/.test(password)) score++;
-        if (/[^a-zA-Z\d]/.test(password)) score++;
+        const hasLetters = /[a-zA-Z]/.test(password);
+        const hasNumbers = /\d/.test(password);
+        const hasSymbols = /[^a-zA-Z\d]/.test(password);
 
-        if (password.length >= 8 && /[a-zA-Z]/.test(password) && /\d/.test(password) && /[^a-zA-Z\d]/.test(password)) {
+        if (password.length === 0) {
+            return { text: "", class: "" };
+        }
+        if (hasLetters && hasNumbers && hasSymbols) {
             return { text: "Strong", class: "strong" };
-        } else if (score >= 3) {
+        }
+        if (hasLetters && hasNumbers) {
             return { text: "Medium", class: "medium" };
-        } else {
+        }
+        if (hasLetters) {
             return { text: "Weak", class: "weak" };
         }
+        return { text: "Weak", class: "weak" };
     }
 
     function checkUsernameAvailability(username) {
