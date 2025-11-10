@@ -5,6 +5,32 @@ document.addEventListener("DOMContentLoaded", () => {
   const questionSelect = document.getElementById("question");
   const answerInput = document.getElementById("answer");
   const reAnswerInput = document.getElementById("re-answer");
+  const toggleAnswerIcon = document.getElementById("toggle-answer");
+  const toggleReAnswerIcon = document.getElementById("toggle-re-answer");
+
+  if (toggleAnswerIcon) {
+    toggleAnswerIcon.addEventListener("click", () => {
+      toggleVisibility(answerInput, toggleAnswerIcon);
+    });
+  }
+
+  if (toggleReAnswerIcon) {
+    toggleReAnswerIcon.addEventListener("click", () => {
+      toggleVisibility(reAnswerInput, toggleReAnswerIcon);
+    });
+  }
+
+  function toggleVisibility(input, icon) {
+    if (input.type === "password") {
+      input.type = "text";
+      icon.src = "images/eye-slash.svg";
+      icon.alt = "Hide answer";
+    } else {
+      input.type = "password";
+      icon.src = "images/eye.svg";
+      icon.alt = "Show answer";
+    }
+  }
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
