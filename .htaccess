@@ -45,7 +45,7 @@ Options -Indexes
 </Files>
 
 # Protect PHP files
-<Files "change-password.php">
+<Files "change_password.php">
     Require all denied
     <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
         Require all granted
@@ -53,6 +53,13 @@ Options -Indexes
 </Files>
 
 <Files "change-password.php">
+    Require all denied
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+        Require all granted
+    </If>
+</Files>
+
+<Files "check_email.php">
     Require all denied
     <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
         Require all granted
