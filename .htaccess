@@ -4,42 +4,42 @@ Options -Indexes
 # Protect JavaScript files
 <Files "change-password.js">
     Require all denied
-    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoBytes/#">
         Require all granted
     </If>
 </Files>
 
 <Files "forgot-password.js">
     Require all denied
-    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoBytes/#">
         Require all granted
     </If>
 </Files>
 
 <Files "login.js">
     Require all denied
-    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoBytes/#">
         Require all granted
     </If>
 </Files>
 
 <Files "main.js">
     Require all denied
-    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoBytes/#">
         Require all granted
     </If>
 </Files>
 
 <Files "nav.js">
     Require all denied
-    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoBytes/#">
         Require all granted
     </If>
 </Files>
 
 <Files "register.js">
     Require all denied
-    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoBytes/#">
         Require all granted
     </If>
 </Files>
@@ -47,73 +47,73 @@ Options -Indexes
 # Protect PHP files
 <Files "change_password.php">
     Require all denied
-    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoBytes/#">
         Require all granted
     </If>
 </Files>
 
 <Files "change-password.php">
     Require all denied
-    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoBytes/#">
         Require all granted
     </If>
 </Files>
 
 <Files "check_email.php">
     Require all denied
-    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoBytes/#">
         Require all granted
     </If>
 </Files>
 
 <Files "check_id.php">
     Require all denied
-    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoBytes/#">
         Require all granted
     </If>
 </Files>
 
 <Files "check_username.php">
     Require all denied
-    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoBytes/#">
         Require all granted
     </If>
 </Files>
 
 <Files "config.php">
     Require all denied
-    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoBytes/#">
         Require all granted
     </If>
 </Files>
 
 <Files "forgot-password.php">
     Require all denied
-    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoBytes/#">
         Require all granted
     </If>
 </Files>
 
 <Files "login.php">
     Require all denied
-    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoBytes/#">
         Require all granted
     </If>
 </Files>
 
 <Files "logout.php">
     Require all denied
-    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoBytes/#">
         Require all granted
     </If>
 </Files>
 
 <Files "register.php">
     Require all denied
-    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoByte/#">
+    <If "%{HTTP_REFERER} =~ m#^http://localhost/RestoBytes/#">
         Require all granted
     </If>
 </Files>
 
-ErrorDocument 404 /RestoByte/404.html
-ErrorDocument 403 /RestoByte/404.html
+ErrorDocument 404 /RestoBytes/404.html
+ErrorDocument 403 /RestoBytes/404.html

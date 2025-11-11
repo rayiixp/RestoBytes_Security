@@ -9,7 +9,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('../images/img.jpg') no-repeat center/cover;
+  background: linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1)), url('../images/image.jpg') no-repeat center/cover;
 }
 
 header {
@@ -39,6 +39,8 @@ header {
 
 .prospect-name span {
   font-family: 'Lobster', cursive;
+  font-size: 1.5rem;
+  font-weight: bold;
   color: #e66a32;
 }
 
@@ -56,7 +58,7 @@ nav a {
 }
 
 nav a:hover {
-  color: #ffd9a0;
+  color: #FDE4D6;
 }
 
 main {
@@ -68,7 +70,7 @@ main {
 }
 
 .wrapper {
-  background: rgba(45, 27, 6, 0.85);
+  background: #003422;
   border-radius: 20px;
   backdrop-filter: blur(20px);
   padding: 2rem;
@@ -80,7 +82,7 @@ main {
 }
 
 .forgot-wrapper {
-  background: rgba(45, 27, 6, 0.85);
+  background: #003422;
   border-radius: 20px;
   backdrop-filter: blur(20px);
   padding: 1rem 2rem;
@@ -140,95 +142,6 @@ form h3 {
     grid-template-columns: repeat(2, 1fr);
 }
 
-#personal-info .form-grid,
-#address-info .form-grid {
-    grid-template-columns: repeat(3, 1fr);
-}
-
-#account-info {
-    max-width: 800px;
-    margin: 0 auto;
-}
-
-#account-info .form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 25px 20px;
-}
-
-#personal-info {
-    position: relative;
-    padding-bottom: 60px;
-}
-
-#personal-info .input-box input,
-#personal-info .input-box select {
-    height: 55px;
-    font-size: 16px;
-    padding: 0 20px;
-}
-
-#address-info .input-box input,
-#address-info .input-box select {
-    height: 55px;
-    font-size: 15px;
-    padding: 0 15px;
-}
-
-/* Account info specific styles */
-#account-info .input-box {
-    margin-bottom: 1.2rem;
-}
-
-#account-info .input-box input {
-    height: 50px;
-    font-size: 15px;
-}
-
-
-.form-buttons {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-}
-
-/* Style for the next button in personal info section */
-#next-to-address {
-    width: 120px;
-    position: absolute;
-    bottom: 0;
-    right: 0;
-}
-
-/* Style for buttons in other sections */
-#next-to-account,
-#next-to-auth,
-#prev-to-personal,
-#prev-to-address,
-#prev-to-account {
-    width: 120px !important;
-}
-
-/* Container styling for other sections */
-#address-info,
-#account-info,
-#auth-questions {
-    position: relative;
-    padding-bottom: 60px;
-}
-
-#address-info .form-buttons,
-#account-info .form-buttons,
-#auth-questions .form-buttons {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: space-between;
-    padding: 0;
-}
-
 .input-box {
   position: relative;
   flex: 1;
@@ -282,20 +195,6 @@ form h3 {
     background-size: 20px;
 }
 
-/* Input fields for Create Account section */
-#account-info .input-box input {
-  height: 55px;
-  font-size: 16px;
-  padding: 0 20px;
-}
-
-/* Input fields for Authentication Questions section */
-#auth-questions .input-box input {
-  height: 50px;
-  font-size: 16px;
-  padding: 0 20px;
-}
-
 .input-box input::placeholder {
   color: rgba(255, 255, 255, 0.7);
 }
@@ -303,7 +202,7 @@ form h3 {
 .input-box input:focus,
 .input-box select:focus {
   outline: none;
-  border-color: #ffd9a0;
+  border-color: #80450a;
 }
 
 .password-container {
@@ -356,23 +255,23 @@ form h3 {
 }
 
 .remember-forgot a {
-  color: #ffd9a0;
+  color:#785949;
   text-decoration: none;
 }
 
 select option {
-  background-color: #3b2e1e; /* same as dropdown background */
-  color: #fff;               /* white text color */
+  background-color:#3b2e1e;
+  color: #fff;
 }
 
 
 .btn {
   width: 100%;
   height: 40px;
-  background: #fff2df;
+  background: #FDE4D6;
   border: none;
   border-radius: 17px;
-  color: black;
+  color: #003422;
   font-size: 0.95rem;
   font-weight: bold;
   cursor: pointer;
@@ -397,7 +296,7 @@ select option {
 }
 
 .register-link a {
-  color: #ffd9a0;
+  color: #785949;
   text-decoration: none;
   font-weight: bold;
 }

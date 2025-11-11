@@ -9,7 +9,7 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('../images/img.jpg') no-repeat center/cover;
+    background: linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1)), url('../images/image.jpg') no-repeat center/cover;
 }
 
 header {
@@ -56,7 +56,7 @@ nav a {
 }
 
 nav a:hover {
-    color: #ffd9a0;
+    color: #FDE4D6;
 }
 
 main {
@@ -69,7 +69,7 @@ main {
 }
 
 .wrapper {
-    background: rgba(45, 27, 6, 0.85);
+    background: #003422;
     border-radius: 20px;
     backdrop-filter: blur(20px);
     padding: 1rem 2rem;
@@ -113,18 +113,18 @@ form h2, p {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background-color: #4a4a4a;
-    color: black;
+    background-color:#fff;
+    color:black;
     display: flex;
     justify-content: center;
     align-items: center;
     font-weight: bold;
-    border: 3px solid #666;
+    border: 3px solid #fff;
     transition: all 0.3s ease;
 }
 
 .progress-bar .step.active .circle {
-    background-color: #fff2df;
+    background-color:#4E2F11;
 }
 
 .progress-bar .step p {
@@ -139,7 +139,7 @@ form h2, p {
     left: 0;
     width: 100%;
     height: 4px;
-    background-color: #666;
+    background-color:#fff;
     z-index: 0;
 }
 
@@ -148,7 +148,7 @@ form h2, p {
     top: 0;
     left: 0;
     height: 100%;
-    background-color: #fff2df;
+    background-color:#4E2F11;
     width: 0%;
     transition: width 0.3s ease;
 }
@@ -194,11 +194,6 @@ form h2, p {
     max-width: 800px;
     margin: 0 auto;
 }
-
-#auth-questions .form-grid {
-    grid-template-columns: repeat(3, 1fr);
-}
-
 
 .input-box {
     position: relative;
@@ -248,7 +243,7 @@ form h2, p {
 
 .input-box input:focus,
 .input-box select:focus {
-    border-color: #ffd9a0;
+    border-color: #80450a;
 }
 
 .password-container {
@@ -281,9 +276,9 @@ form h2, p {
     width: 100px;
     height: 35px;
     background: transparent;
-    border: 1px solid #fff2df;
+    border: 1px solid #FDE4D6;
     border-radius: 17px;
-    color: #fff2df;
+    color: #FDE4D6;
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
@@ -291,8 +286,8 @@ form h2, p {
 }
 
 .btn:hover {
-    background: #fff2df;
-    color: #453823;
+    background: #FDE4D6;
+    color: #003422;
 }
 
 .btn:disabled {
@@ -307,7 +302,7 @@ form h2, p {
 }
 
 .register-link a {
-    color: #ffd9a0;
+    color: #785949;
     text-decoration: none;
     font-weight: bold;
 }
@@ -325,8 +320,8 @@ form h2, p {
 }
 
 select option {
-  background-color: #3b2e1e; /* same as dropdown background */
-  color: #fff;               /* white text color */
+  background-color: #00432b;
+  color: #fff;
 }
 
 footer {
