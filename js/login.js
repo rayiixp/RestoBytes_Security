@@ -8,11 +8,46 @@ document.addEventListener("DOMContentLoaded", () => {
   const lockoutTimer = document.getElementById("lockout-timer")
   const timerSpan = document.getElementById("timer")
 
-  let failedAttempts = Number.parseInt(sessionStorage.getItem("failedAttempts") || "0")
-  let lockoutEndTime = Number.parseInt(sessionStorage.getItem("lockoutEndTime") || "0")
+  // Auto-save functionality for login form
+  const LOGIN_STORAGE_KEY = "login_form_data";
 
-  // Check if currently locked out
-  checkLockoutStatus()
+  function saveLoginData() {
+    const loginData = {
+      username: usernameInput.value
+      // Note: We don't save password for security reasons
+    };
+    localStorage.setItem(LOGIN_STORAGE_KEY, JSON.stringify(loginData));
+  }
+
+  function loadLoginData() {
+    const savedData = localStorage.getItem(LOGIN_STORAGE_KEY);
+    if (savedData) {
+      try {
+        const loginData = JSON.parse(savedData);
+        if (loginData.username) {
+          usernameInput.value = loginData.username;
+        }
+      } catch (error) {
+        console.error('Error loading saved login data:', error);
+      }
+    }
+  }
+
+  function clearLoginData() {
+    localStorage.removeItem(LOGIN_STORAGE_KEY);
+  }
+
+  // Load saved username on page load
+  loadLoginData();
+
+  // Auto-save username when typing
+  usernameInput.addEventListener("input", saveLoginData);
+
+  let failedAttempts = Number.parseInt(sessionStorage.getItem("failedAttempts") || "0")
+  const cooldown = { active: false, remaining: 0, intervalId: null }
+
+  // No persisted lockout; simple in-page countdown
+  checkServerLockout()
 
   // Show forgot password link after 2 failed attempts
   if (failedAttempts >= 2) {
@@ -22,9 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
   form.addEventListener("submit", (e) => {
     e.preventDefault()
 
-    if (isLockedOut()) {
-      return
-    }
+    if (cooldown.active) { renderLockout(); return }
 
     // Client-side validation before sending to server
     if (!clientValidate()) {
@@ -45,6 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .then((data) => {
         if (data && data.success) {
           // Successful login
+          clearLoginData() // Clear saved login data on successful login
           sessionStorage.removeItem("failedAttempts")
           sessionStorage.removeItem("lockoutEndTime")
           sessionStorage.setItem("isLoggedIn", "true")
@@ -62,14 +96,19 @@ document.addEventListener("DOMContentLoaded", () => {
           }
 
           let lockoutDuration = 0;
-          if (failedAttempts % 3 === 0) {
+          // If server tells us seconds, honor it for precise start value
+          if (typeof data.lockout_remaining === 'number' && data.lockout_remaining > 0) {
+              lockoutDuration = Math.ceil(data.lockout_remaining);
+          } else if (typeof data.lockout_seconds === 'number' && data.lockout_seconds > 0) {
+              lockoutDuration = Math.ceil(data.lockout_seconds);
+          } else if (failedAttempts % 3 === 0) {
               if (failedAttempts / 3 === 1) lockoutDuration = 15;
               else if (failedAttempts / 3 === 2) lockoutDuration = 30;
               else if (failedAttempts / 3 >= 3) lockoutDuration = 60;
           }
 
           if (lockoutDuration > 0) {
-              setLockout(lockoutDuration);
+              beginLockout(lockoutDuration)
           }
 
           const msg = data && data.message ? data.message : 'Invalid username or password'
@@ -105,43 +144,52 @@ document.addEventListener("DOMContentLoaded", () => {
     return ok
   }
 
-  function setLockout(seconds) {
-    lockoutEndTime = Date.now() + seconds * 1000
-    sessionStorage.setItem("lockoutEndTime", lockoutEndTime)
-    startLockoutTimer()
-  }
-
-  function startLockoutTimer() {
-    lockoutTimer.style.display = "block"
-    loginBtn.disabled = true
-    const registerLinkDiv = document.getElementById('register-link-div');
-    if(registerLinkDiv) registerLinkDiv.style.pointerEvents = "none";
-    if(registerLinkDiv) registerLinkDiv.style.opacity = "0.5";
-
-    const interval = setInterval(() => {
-      const remaining = Math.ceil((lockoutEndTime - Date.now()) / 1000)
-
-      if (remaining <= 0) {
-        clearInterval(interval)
-        lockoutTimer.style.display = "none"
-        loginBtn.disabled = false
-        if(registerLinkDiv) registerLinkDiv.style.pointerEvents = "auto";
-        if(registerLinkDiv) registerLinkDiv.style.opacity = "1";
-        sessionStorage.removeItem("lockoutEndTime")
+  function beginLockout(seconds) {
+    // Stop any existing countdown
+    if (cooldown.intervalId) { clearInterval(cooldown.intervalId); cooldown.intervalId = null }
+    cooldown.active = true
+    cooldown.remaining = Math.max(1, Math.round(seconds))
+    renderLockout()
+    cooldown.intervalId = setInterval(() => {
+      cooldown.remaining -= 1
+      if (cooldown.remaining <= 0) {
+        clearInterval(cooldown.intervalId)
+        cooldown.intervalId = null
+        endLockout()
       } else {
-        timerSpan.textContent = remaining
+        renderLockout()
       }
     }, 1000)
   }
 
-  function checkLockoutStatus() {
-    if (lockoutEndTime > Date.now()) {
-      startLockoutTimer()
-    }
+  function renderLockout() {
+    lockoutTimer.style.display = "block"
+    timerSpan.textContent = cooldown.remaining
+    loginBtn.disabled = true
+    const registerLinkDiv = document.getElementById('register-link-div');
+    if(registerLinkDiv) registerLinkDiv.style.pointerEvents = "none";
+    if(registerLinkDiv) registerLinkDiv.style.opacity = "0.5";
   }
 
-  function isLockedOut() {
-    return lockoutEndTime > Date.now()
+  function endLockout() {
+    cooldown.active = false
+    cooldown.remaining = 0
+    lockoutTimer.style.display = "none"
+    loginBtn.disabled = false
+    const registerLinkDiv = document.getElementById('register-link-div');
+    if(registerLinkDiv) registerLinkDiv.style.pointerEvents = "auto";
+    if(registerLinkDiv) registerLinkDiv.style.opacity = "1";
+  }
+
+  function checkServerLockout() {
+    fetch('php/lockout_status.php', { method: 'POST', credentials: 'same-origin' })
+      .then(r => r.json())
+      .then(data => {
+        if (data && typeof data.lockout_remaining === 'number' && data.lockout_remaining > 0) {
+          beginLockout(Math.ceil(data.lockout_remaining))
+        }
+      })
+      .catch(() => {})
   }
 
   // Disable back button

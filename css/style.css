@@ -9,7 +9,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1)), url('../images/image.jpg') no-repeat center/cover;
+  background: linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1)), url('../images/img.jpg') no-repeat center/cover;
 }
 
 header {
@@ -257,6 +257,7 @@ form h3 {
 .remember-forgot a {
   color:#785949;
   text-decoration: none;
+  font-weight: bold;
 }
 
 select option {

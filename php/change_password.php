@@ -6,9 +6,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $username = sanitizeInput($_POST['username']);
     $new_password = $_POST['new_password'];
+    $confirm_password = isset($_POST['confirm_password']) ? $_POST['confirm_password'] : '';
 
+    if (empty($username)) {
+        echo json_encode(['success' => false, 'message' => 'Invalid request']);
+        exit;
+    }
     if (strlen($new_password) < 8) {
         echo json_encode(['success' => false, 'message' => 'Password must be at least 8 characters']);
+        exit;
+    }
+    if ($new_password !== $confirm_password) {
+        echo json_encode(['success' => false, 'message' => 'Passwords do not match']);
         exit;
     }
 
@@ -19,12 +28,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute([$hashed_password, $username]);
 
         if ($stmt->rowCount() > 0) {
-            echo json_encode(['success' => true]);
+            echo json_encode(['success' => true, 'message' => 'Password changed successfully']);
         } else {
             echo json_encode(['success' => false, 'message' => 'User not found']);
         }
     } catch (PDOException $e) {
         echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
     }
+} else {
+    header("HTTP/1.1 404 Not Found");
+    echo 'Page not Found';
 }
 ?>

@@ -41,14 +41,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const formData = new FormData(form);
 
-    fetch('php/forgot_password.php', {
+    fetch('php/forgot-password.php', {
       method: 'POST',
       body: formData,
     })
       .then((resp) => resp.json())
       .then((data) => {
         if (data.success) {
-          sessionStorage.setItem('reset_user', data.username);
+          // Optional: keep for UX continuity; backend uses server session
+          sessionStorage.setItem('reset_user', usernameInput.value.trim());
           window.location.href = 'change-password.html?from=forgot';
         } else {
           messageDiv.textContent = data.message;

@@ -9,7 +9,7 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    background: linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1)), url('../images/image.jpg') no-repeat center/cover;
+    background: linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1)), url('../images/img.jpg') no-repeat center/cover;
 }
 
 header {
@@ -171,8 +171,8 @@ form h2, p {
 
 #auth-questions h2 {
     text-align: left;
-    font-size: 1.8rem;
-    margin-bottom: 2.5rem;
+    font-size: 1.2rem;
+    margin-bottom: 0.8rem;
 }
 
 .form-grid {
@@ -186,12 +186,18 @@ form h2, p {
 }
 
 #address-info .form-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
 }
 
 #account-info .form-grid {
     grid-template-columns: repeat(2, 1fr);
     max-width: 800px;
+    margin: 0 auto;
+}
+
+#auth-questions .form-grid {
+    grid-template-columns: 1fr;
+    max-width: 600px;
     margin: 0 auto;
 }
 
@@ -293,6 +299,31 @@ form h2, p {
 .btn:disabled {
     background-color: #ccc;
     cursor: not-allowed;
+}
+
+.two-column-group {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+}
+
+.form-subgroup {
+    flex: 1 1 0;
+}
+
+.vertical-separator {
+    width: 1px;
+    background: rgba(255, 255, 255, 0.3);
+    align-self: stretch;
+}
+
+#info-section .form-grid {
+    margin-bottom: 0;
+}
+
+.info-active .wrapper {
+    width: 90%;
+    max-width: 1600px;
 }
 
 

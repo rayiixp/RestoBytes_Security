@@ -1,14 +1,61 @@
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("register-form");
-    const personalInfo = document.getElementById("personal-info");
-    const addressInfo = document.getElementById("address-info");
+    const infoSection = document.getElementById("info-section");
     const accountInfo = document.getElementById("account-info");
     const authQuestions = document.getElementById("auth-questions");
 
-    const nextToAddressBtn = document.getElementById("next-to-address");
-    const prevToPersonalBtn = document.getElementById("prev-to-personal");
+    // Auto-save functionality
+    const STORAGE_KEY = "register_form_data";
+
+    function saveFormData() {
+        const formData = {};
+        const inputs = form.querySelectorAll('input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="number"], select');
+        
+        inputs.forEach(input => {
+            if (input.name && input.value) {
+                formData[input.name] = input.value;
+            }
+        });
+        
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+    }
+
+    function loadFormData() {
+        const savedData = localStorage.getItem(STORAGE_KEY);
+        if (savedData) {
+            try {
+                const formData = JSON.parse(savedData);
+                
+                Object.keys(formData).forEach(fieldName => {
+                    const input = form.querySelector(`[name="${fieldName}"]`);
+                    if (input && formData[fieldName]) {
+                        input.value = formData[fieldName];
+                        
+                        // Trigger change event for special fields
+                        if (fieldName === 'birthdate') {
+                            calculateAge();
+                        }
+                        if (fieldName === 'extension_name' && formData[fieldName] === 'I') {
+                            document.getElementById('other-extension').style.display = 'block';
+                            document.getElementById('other-extension').required = true;
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading saved form data:', error);
+            }
+        }
+    }
+
+    function clearFormData() {
+        localStorage.removeItem(STORAGE_KEY);
+    }
+
+    // Load saved data on page load
+    loadFormData();
+
     const nextToAccountBtn = document.getElementById("next-to-account");
-    const prevToAddressBtn = document.getElementById("prev-to-address");
+    const prevToInfoBtn = document.getElementById("prev-to-info");
     const nextToAuthBtn = document.getElementById("next-to-auth");
     const prevToAccountBtn = document.getElementById("prev-to-account");
 
@@ -41,52 +88,70 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const showSection = (sectionToShow) => {
-        const sections = [personalInfo, addressInfo, accountInfo, authQuestions];
+        const sections = [infoSection, accountInfo, authQuestions];
         sections.forEach(section => {
             section.classList.remove('active');
         });
         sectionToShow.classList.add('active');
+        if (sectionToShow === infoSection) {
+            document.body.classList.add('info-active');
+        } else {
+            document.body.classList.remove('info-active');
+        }
     };
 
-    nextToAddressBtn.addEventListener("click", () => {
-        if (validateSection(personalInfo)) {
-            showSection(addressInfo);
-            updateProgress(2);
-        }
-    });
+    if (nextToAccountBtn) {
+        nextToAccountBtn.addEventListener("click", () => {
+            if (validateSection(infoSection)) {
+                showSection(accountInfo);
+                updateProgress(2);
+            }
+        });
+    }
 
-    prevToPersonalBtn.addEventListener("click", () => {
-        showSection(personalInfo);
-        updateProgress(1);
-    });
+    if (prevToInfoBtn) {
+        prevToInfoBtn.addEventListener("click", () => {
+            showSection(infoSection);
+            updateProgress(1);
+        });
+    }
 
-    nextToAccountBtn.addEventListener("click", () => {
-        if (validateSection(addressInfo)) {
+    if (nextToAuthBtn) {
+        nextToAuthBtn.addEventListener("click", () => {
+            if (validateSection(accountInfo)) {
+                showSection(authQuestions);
+                updateProgress(3);
+            }
+        });
+    }
+
+    if (prevToAccountBtn) {
+        prevToAccountBtn.addEventListener("click", () => {
             showSection(accountInfo);
-            updateProgress(3);
+            updateProgress(2);
+        });
+    }
+
+    function calculateAge() {
+        const birthdateValue = birthdateInput.value;
+        
+        if (!birthdateValue) {
+            ageInput.value = "";
+            document.getElementById("age-error").textContent = "";
+            return;
         }
-    });
-
-    prevToAddressBtn.addEventListener("click", () => {
-        showSection(addressInfo);
-        updateProgress(2);
-    });
-
-    nextToAuthBtn.addEventListener("click", () => {
-        if (validateSection(accountInfo)) {
-            showSection(authQuestions);
-            updateProgress(4);
-        }
-    });
-
-    prevToAccountBtn.addEventListener("click", () => {
-        showSection(accountInfo);
-        updateProgress(3);
-    });
-
-    birthdateInput.addEventListener("change", function () {
-        const birthDate = new Date(this.value);
+        
+        const birthDate = new Date(birthdateValue);
         const today = new Date();
+        
+        // Check if birthdate is in the future
+        if (birthDate > today) {
+            ageInput.value = "";
+            document.getElementById("age-error").textContent = "Birthdate cannot be in the future";
+            return;
+        }
+        
+        // Calculate age
         let age = today.getFullYear() - birthDate.getFullYear();
         const monthDiff = today.getMonth() - birthDate.getMonth();
 
@@ -96,12 +161,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
         ageInput.value = age;
 
-        if (age < 18) {
+        // Validate age
+        if (age < 0) {
+            document.getElementById("age-error").textContent = "Invalid birthdate";
+        } else if (age < 18) {
             document.getElementById("age-error").textContent = "Must be 18 years or older";
+        } else if (age > 120) {
+            document.getElementById("age-error").textContent = "Please enter a valid birthdate";
         } else {
             document.getElementById("age-error").textContent = "";
         }
-    });
+    }
+
+    birthdateInput.addEventListener("change", calculateAge);
+    birthdateInput.addEventListener("input", calculateAge);
 
     passwordInput.addEventListener("input", function () {
         const password = this.value;
@@ -116,6 +189,11 @@ document.addEventListener("DOMContentLoaded", () => {
     inputs.forEach((input) => {
         input.addEventListener("input", function () {
             validateField(this);
+            saveFormData(); // Auto-save on input change
+        });
+        
+        input.addEventListener("change", function () {
+            saveFormData(); // Auto-save on change event
         });
     });
 
@@ -166,6 +244,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .then((resp) => resp.json())
             .then((data) => {
                 if (data && data.success) {
+                    clearFormData(); // Clear saved data on successful registration
                     showServerMessage(data.message || 'Registration successful', true);
                     setTimeout(() => {
                         window.location.href = 'login.html';
@@ -208,8 +287,12 @@ document.addEventListener("DOMContentLoaded", () => {
             case 'extension_name': return 'ext-error';
             case 'other_extension': return 'ext-error';
             case 'birthdate': return 'birth-error';
+            case 'zipcode': return 'zip-error';
+            case 'question1': return 'q1-error';
+            case 'question2': return 'q2-error';
+            case 'question3': return 'q3-error';
             case 're_password': return 'repass-error';
-            default: return fieldName.replace('_', '') + '-error';
+            default: return fieldName.replace(/_/g, '') + '-error';
         }
     }
 
@@ -223,8 +306,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let errorMessage = "";
 
-        if (["first_name", "middle_name", "last_name", "other_extension"].includes(fieldName)) {
+        if (["first_name", "middle_name", "last_name"].includes(fieldName)) {
             errorMessage = validateName(value, fieldName);
+        }
+        if (fieldName === "other_extension") {
+            errorMessage = validateOtherExtension(value);
         }
         if (fieldName === "id_no") {
             errorMessage = validateIdNumber(value);
@@ -268,7 +354,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const currentError = errorElement.textContent;
-        const isAsyncError = currentError === "Username already exists" || currentError === "ID Number already exists";
+        const isAsyncError = currentError === "Username already exists" || 
+                            currentError === "ID Number already exists" || 
+                            currentError === "Email address already exists";
 
         if (isAsyncError && errorMessage === "") {
             return;
@@ -279,13 +367,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function validateName(value, fieldName) {
         const isOptional = fieldName === "middle_name";
+        
         if (!value && !isOptional) {
             if (fieldName === 'first_name') return "First name is required";
             if (fieldName === 'last_name') return "Last name is required";
         }
         if (!value && isOptional) return "";
+        
+        if (/\d/.test(value)) return "Numbers are not allowed";
         if (/[^a-zA-Z\s]/.test(value)) return "Special characters are not allowed";
-        if (/\d[a-zA-Z]/.test(value)) return "Numbers followed by letters are not allowed";
         if (/\s{2,}/.test(value)) return "Double spaces are not allowed";
         if (value === value.toUpperCase() && value.length > 1) return "All capital letters are not allowed";
         if (/(.)\1{2,}/i.test(value)) return "Three consecutive same letters are not allowed";
@@ -311,11 +401,37 @@ document.addEventListener("DOMContentLoaded", () => {
     function validateAddressField(value, fieldName) {
         if (!value) return `${fieldName.charAt(0).toUpperCase() + fieldName.slice(1)} is required`;
         if (value.length < 2) return `${fieldName.charAt(0).toUpperCase() + fieldName.slice(1)} must be at least 2 characters`;
+        
+        // Check for double spaces
+        if (/\s{2,}/.test(value)) return "Double spaces are not allowed";
+        
+        // Numbers not allowed in barangay, city, province, and country
+        if (["barangay", "city", "province", "country"].includes(fieldName)) {
+            if (/\d/.test(value)) return "Numbers are not allowed";
+            if (/[^a-zA-Z\s.-]/.test(value)) return "Special characters are not allowed";
+        } else {
+            // For street field, numbers are allowed
+            if (/[^a-zA-Z0-9\s.-]/.test(value)) return "Special characters are not allowed";
+        }
+        
+        // Check capitalization for all words
+        const words = value.split(" ");
+        for (const word of words) {
+            if (word.length > 0 && word[0] !== word[0].toUpperCase()) {
+                return "First letter of each word must be capitalized";
+            }
+            if (word.length > 1 && word.slice(1) !== word.slice(1).toLowerCase()) {
+                return "Only first letter should be capitalized";
+            }
+        }
+        
         return "";
     }
 
     function validateZipCode(value) {
         if (!value) return "Zip Code is required";
+        if (/[a-zA-Z]/.test(value)) return "Letters are not allowed";
+        if (/[^0-9]/.test(value)) return "Special characters are not allowed";
         if (value && !/^\d{4,6}$/.test(value)) return "Zip code must be 4-6 digits";
         return "";
     }
@@ -348,6 +464,14 @@ document.addEventListener("DOMContentLoaded", () => {
         return "";
     }
 
+    function validateOtherExtension(value) {
+        if (!value) return "Other extension is required";
+        if (/\d/.test(value)) return "Numbers are not allowed";
+        if (/[^a-zA-Z\s.]/.test(value)) return "Special characters are not allowed";
+        if (value !== value.toUpperCase()) return "All letters must be capitalized";
+        return "";
+    }
+
     function checkPasswordStrength(password) {
         const hasLetters = /[a-zA-Z]/.test(password);
         const hasNumbers = /\d/.test(password);
@@ -370,51 +494,101 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function checkUsernameAvailability(username) {
         if (!username) return;
+        
+        const errorElement = document.getElementById("username-error");
+        if (!errorElement) {
+            console.error('Username error element not found');
+            return;
+        }
+        
         fetch(`php/check_username.php?username=${encodeURIComponent(username)}`)
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
             .then(data => {
-                const errorElement = document.getElementById("username-error");
-                if (data.exists) {
+                if (data && data.exists) {
                     errorElement.textContent = "Username already exists";
+                    errorElement.style.display = "block";
                 } else {
-                    errorElement.textContent = "";
+                    if (errorElement.textContent === "Username already exists") {
+                        errorElement.textContent = "";
+                    }
                 }
             })
-            .catch(error => console.error('Error checking username:', error));
+            .catch(error => {
+                console.error('Error checking username:', error);
+                errorElement.textContent = "Error checking username availability";
+                errorElement.style.display = "block";
+            });
     }
 
     function checkIdAvailability(id) {
         if (!id) return;
+        
+        const errorElement = document.getElementById("id-error");
+        if (!errorElement) {
+            console.error('ID error element not found');
+            return;
+        }
+        
         fetch(`php/check_id.php?id_no=${encodeURIComponent(id)}`)
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
             .then(data => {
-                const errorElement = document.getElementById("id-error");
-                if (data.exists) {
+                if (data && data.exists) {
                     errorElement.textContent = "ID Number already exists";
+                    errorElement.style.display = "block";
                 } else {
                     if (errorElement.textContent === "ID Number already exists") {
                         errorElement.textContent = "";
                     }
                 }
             })
-            .catch(error => console.error('Error checking ID:', error));
+            .catch(error => {
+                console.error('Error checking ID:', error);
+                errorElement.textContent = "Error checking ID availability";
+                errorElement.style.display = "block";
+            });
     }
 
     function checkEmailAvailability(email) {
         if (!email) return;
+        
+        const errorElement = document.getElementById("email-error");
+        if (!errorElement) {
+            console.error('Email error element not found');
+            return;
+        }
+        
         fetch(`php/check_email.php?email=${encodeURIComponent(email)}`)
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
             .then(data => {
-                const errorElement = document.getElementById("email-error");
-                if (data.exists) {
+                if (data && data.exists) {
                     errorElement.textContent = "Email address already exists";
+                    errorElement.style.display = "block";
                 } else {
                     if (errorElement.textContent === "Email address already exists") {
                         errorElement.textContent = "";
                     }
                 }
             })
-            .catch(error => console.error('Error checking email:', error));
+            .catch(error => {
+                console.error('Error checking email:', error);
+                errorElement.textContent = "Error checking email availability";
+                errorElement.style.display = "block";
+            });
     }
 
     function validateSection(section) {
@@ -486,6 +660,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Initial state
-    showSection(personalInfo);
+    showSection(infoSection);
     updateProgress(1);
 });

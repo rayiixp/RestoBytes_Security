@@ -33,114 +33,111 @@
                 </div>
                 <div class="step" data-step="2">
                     <div class="circle">2</div>
-                    <p>Address</p>
+                    <p>Account</p>
                 </div>
                 <div class="step" data-step="3">
                     <div class="circle">3</div>
-                    <p>Account</p>
-                </div>
-                <div class="step" data-step="4">
-                    <div class="circle">4</div>
                     <p>Security</p>
                 </div>
             </div>
+            <div id="info-section" class="form-section active">
+                <div class="two-column-group">
+                    <section id="personal-info" class="form-subgroup">
+                        <h2>Personal Information</h2>
+                        <div class="form-grid">
+                            <div class="input-box">
+                                <label for="id-no">ID Number<span class="required">*</span></label>
+                                <input type="text" id="id-no" name="id_no" placeholder="xxxx-xxxx" required>
+                                <span class="error-msg" id="id-error"></span>
+                            </div>
+                            <div class="input-box">
+                                <label for="first-name">First Name<span class="required">*</span></label>
+                                <input type="text" id="first-name" name="first_name" placeholder="Enter your first name" required>
+                                <span class="error-msg" id="fname-error"></span>
+                            </div>
+                            <div class="input-box">
+                                <label for="middle-name">Middle Name<span class="required"> optional</span></label>
+                                <input type="text" id="middle-name" name="middle_name" placeholder="Enter your middle name">
+                                <span class="error-msg" id="mname-error"></span>
+                            </div>
+                            <div class="input-box">
+                                <label for="last-name">Last Name<span class="required">*</span></label>
+                                <input type="text" id="last-name" name="last_name" placeholder="Enter your last name" required>
+                                <span class="error-msg" id="lname-error"></span>
+                            </div>
+                            <div class="input-box">
+                                <label for="extension-name">Extension Name<span class="required"> optional</span></label>
+                                <select id="extension-name" name="extension_name">
+                                    <option value="">Select Extension</option>
+                                    <option value="Jr.">Jr.</option>
+                                    <option value="Sr.">Sr.</option>
+                                    <option value="I">Other</option>
+                                </select>
+                                <input type="text" id="other-extension" name="other_extension" placeholder="Specify other extension" style="display:none;">
+                                <span class="error-msg" id="ext-error"></span>
+                            </div>
+                            <div class="input-box">
+                                <label for="birthdate">Birthdate<span class="required">*</span></label>
+                                <input type="date" id="birthdate" name="birthdate" required>
+                                <span class="error-msg" id="birth-error"></span>
+                            </div>
+                            <div class="input-box">
+                                <label for="age">Age<span class="required">*</span></label>
+                                <input type="number" id="age" name="age" placeholder="Age" readonly required>
+                                <span class="error-msg" id="age-error"></span>
+                            </div>
+                            <div class="input-box">
+                                <label for="sex">Sex<span class="required">*</span></label>
+                                <select id="sex" name="sex" required>
+                                    <option value="" disabled selected>Select Sex</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                                <span class="error-msg" id="sex-error"></span>
+                            </div>
+                        </div>
+                    </section>
 
-            <div id="personal-info" class="form-section active">
-                <h2>Personal Information</h2>
-                <div class="form-grid">
-                    <div class="input-box">
-                        <label for="id-no">ID Number<span class="required">*</span></label>
-                        <input type="text" id="id-no" name="id_no" placeholder="xxxx-xxxx" required>
-                        <span class="error-msg" id="id-error"></span>
-                    </div>
-                    <div class="input-box">
-                        <label for="first-name">First Name<span class="required">*</span></label>
-                        <input type="text" id="first-name" name="first_name" placeholder="Enter your first name" required>
-                        <span class="error-msg" id="fname-error"></span>
-                    </div>
-                    <div class="input-box">
-                        <label for="middle-name">Middle Name<span class="required"> optional</span></label>
-                        <input type="text" id="middle-name" name="middle_name" placeholder="Enter your middle name">
-                        <span class="error-msg" id="mname-error"></span>
-                    </div>
-                    <div class="input-box">
-                        <label for="last-name">Last Name<span class="required">*</span></label>
-                        <input type="text" id="last-name" name="last_name" placeholder="Enter your last name" required>
-                        <span class="error-msg" id="lname-error"></span>
-                    </div>
-                     <div class="input-box">
-                        <label for="extension-name">Extension Name<span class="required"> optional</span></label>
-                        <select id="extension-name" name="extension_name">
-                            <option value="">Select Extension</option>
-                            <option value="Jr.">Jr.</option>
-                            <option value="Sr.">Sr.</option>
-                            <option value="I">Other</option>
-                        </select>
-                        <input type="text" id="other-extension" name="other_extension" placeholder="Specify other extension" style="display:none;">
-                        <span class="error-msg" id="ext-error"></span>
-                    </div>
-                    <div class="input-box">
-                        <label for="birthdate">Birthdate<span class="required">*</span></label>
-                        <input type="date" id="birthdate" name="birthdate" required>
-                        <span class="error-msg" id="birth-error"></span>
-                    </div>
-                    <div class="input-box">
-                        <label for="age">Age<span class="required">*</span></label>
-                        <input type="number" id="age" name="age" placeholder="Age" readonly required>
-                        <span class="error-msg" id="age-error"></span>
-                    </div>
-                    <div class="input-box">
-                        <label for="sex">Sex<span class="required">*</span></label>
-                        <select id="sex" name="sex" required>
-                            <option value="" disabled selected>Select Sex</option>
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                        </select>
-                        <span class="error-msg" id="sex-error"></span>
-                    </div>
+                    <div class="vertical-separator" aria-hidden="true"></div>
+
+                    <section id="address-info" class="form-subgroup">
+                        <h2>Address</h2>
+                        <div class="form-grid">
+                            <div class="input-box">
+                                <label for="street">Purok/Street<span class="required">*</span></label>
+                                <input type="text" id="street" name="street" placeholder="Enter street/purok" required>
+                                <span class="error-msg" id="street-error"></span>
+                            </div>
+                            <div class="input-box">
+                                <label for="barangay">Barangay<span class="required">*</span></label>
+                                <input type="text" id="barangay" name="barangay" placeholder="Enter barangay" required>
+                                <span class="error-msg" id="barangay-error"></span>
+                            </div>
+                            <div class="input-box">
+                                <label for="city">Municipal/City<span class="required">*</span></label>
+                                <input type="text" id="city" name="city" placeholder="Enter city/municipality" required>
+                                <span class="error-msg" id="city-error"></span>
+                            </div>
+                            <div class="input-box">
+                                <label for="province">Province<span class="required">*</span></label>
+                                <input type="text" id="province" name="province" placeholder="Enter province" required>
+                                <span class="error-msg" id="province-error"></span>
+                            </div>
+                            <div class="input-box">
+                                <label for="country">Country<span class="required">*</span></label>
+                                <input type="text" id="country" name="country" placeholder="Enter country" required>
+                                <span class="error-msg" id="country-error"></span>
+                            </div>
+                            <div class="input-box">
+                                <label for="zipcode">Zip Code<span class="required">*</span></label>
+                                <input type="text" id="zipcode" name="zipcode" placeholder="Enter zip code" required>
+                                <span class="error-msg" id="zip-error"></span>
+                            </div>
+                        </div>
+                    </section>
                 </div>
                 <div class="form-buttons">
-                    <button type="button" class="btn" id="next-to-address" style="margin-left: auto;">Next</button>
-                </div>
-            </div>
-
-            <div id="address-info" class="form-section">
-                <h2>Address</h2>
-                <div class="form-grid">
-                    <div class="input-box">
-                        <label for="street">Purok/Street<span class="required">*</span></label>
-                        <input type="text" id="street" name="street" placeholder="Enter street/purok" required>
-                        <span class="error-msg" id="street-error"></span>
-                    </div>
-                    <div class="input-box">
-                        <label for="barangay">Barangay<span class="required">*</span></label>
-                        <input type="text" id="barangay" name="barangay" placeholder="Enter barangay" required>
-                        <span class="error-msg" id="barangay-error"></span>
-                    </div>
-                    <div class="input-box">
-                        <label for="city">Municipal/City<span class="required">*</span></label>
-                        <input type="text" id="city" name="city" placeholder="Enter city/municipality" required>
-                        <span class="error-msg" id="city-error"></span>
-                    </div>
-                    <div class="input-box">
-                        <label for="province">Province<span class="required">*</span></label>
-                        <input type="text" id="province" name="province" placeholder="Enter province" required>
-                        <span class="error-msg" id="province-error"></span>
-                    </div>
-                    <div class="input-box">
-                        <label for="country">Country<span class="required">*</span></label>
-                        <input type="text" id="country" name="country" placeholder="Enter country" required>
-                        <span class="error-msg" id="country-error"></span>
-                    </div>
-                    <div class="input-box">
-                        <label for="zipcode">Zip Code<span class="required">*</span></label>
-                        <input type="text" id="zipcode" name="zipcode" placeholder="Enter zip code" required>
-                        <span class="error-msg" id="zip-error"></span>
-                    </div>
-                </div>
-                <div class="form-buttons">
-                    <button type="button" class="btn" id="prev-to-personal">Previous</button>
-                    <button type="button" class="btn" id="next-to-account">Next</button>
+                    <button type="button" class="btn" id="next-to-account" style="margin-left: auto;">Next</button>
                 </div>
             </div>
 
@@ -176,7 +173,7 @@
                     </div>
                 </div>
                 <div class="form-buttons">
-                    <button type="button" class="btn" id="prev-to-address">Previous</button>
+                    <button type="button" class="btn" id="prev-to-info">Previous</button>
                     <button type="button" class="btn" id="next-to-auth">Next</button>
                 </div>
             </div>

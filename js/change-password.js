@@ -4,6 +4,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const confirmPasswordInput = document.getElementById("confirm-password");
     const passwordStrengthDiv = document.getElementById("password-strength");
     const messageDiv = document.getElementById("message");
+    const resetUsernameHidden = document.getElementById("reset-username");
+
+    const resetUser = sessionStorage.getItem('reset_user');
+    if (!resetUser) {
+        window.location.href = 'forgot-password.html';
+        return;
+    }
+    if (resetUsernameHidden) {
+        resetUsernameHidden.value = resetUser;
+    }
 
     newPasswordInput.addEventListener("input", () => {
         validateNewPassword();
@@ -25,19 +35,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const formData = new FormData(form);
 
-            fetch('php/change-password.php', {
+            fetch('php/change_password.php', {
                 method: 'POST',
                 body: formData
             })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    messageDiv.textContent = data.message;
+                    messageDiv.textContent = data.message || 'Password changed successfully';
                     messageDiv.style.color = "green";
                     form.reset();
+                    sessionStorage.removeItem('reset_user');
+                    setTimeout(() => { window.location.href = 'login.html'; }, 800);
                 } else {
-                    messageDiv.textContent = data.message;
-                    message.style.color = "crimson";
+                    messageDiv.textContent = data.message || 'Failed to change password';
+                    messageDiv.style.color = "crimson";
                 }
             })
             .catch(error => {

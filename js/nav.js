@@ -55,4 +55,20 @@
   }
 
   document.addEventListener('DOMContentLoaded', buildNav)
+
+  // Intercept clicks on .php and .js links and route to 404.html
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a')
+    if (!a || !a.href) return
+    try {
+      const url = new URL(a.href, window.location.href)
+      const pathname = url.pathname.toLowerCase()
+      if (pathname.endsWith('.php') || pathname.endsWith('.js')) {
+        e.preventDefault()
+        window.location.href = '404.html'
+      }
+    } catch (_) {
+      // ignore URL parsing errors
+    }
+  }, true)
 })()
