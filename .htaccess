@@ -1,0 +1,19 @@
+# Prevent directory browsing
+Options -Indexes
+
+# Protect all .js and .php files from direct access, allowing access only from the application
+<FilesMatch "\.(js|php)$">
+    Require all granted
+    <If "%{HTTP_REFERER} !~ m#^http(s)?://localhost/RestoBytes/.*#i">
+        Require all denied
+    </If>
+</FilesMatch>
+
+# Forbid access to the config file completely
+<Files "config.php">
+    Require all denied
+</Files>
+
+# Custom error pages
+ErrorDocument 404 /RestoBytes/404.html
+ErrorDocument 403 /RestoBytes/404.html

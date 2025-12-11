@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - RestoBytes</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="prospect-name">Resto<span>B</span>ytes</div>
+            <nav>
+                <ul>
+                    <li><a href="dashboard.html">Home</a></li>
+                    <li><a href="#" id="logout-btn">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="dashboard-main">
+        <div class="dashboard-container">
+            <div class="welcome-section">
+                <h2>Welcome back, <span id="username-display">User</span>!</h2>
+                <p>What would you like to do today?</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Menu Card -->
+                <div class="dashboard-card menu-card">
+                    <div class="card-header">
+                        <i class="fas fa-utensils card-icon"></i>
+                        <h3>Our Menu</h3>
+                    </div>
+                    <div class="menu-categories">
+                        <div class="menu-category">
+                            <h4>Starters</h4>
+                            <div class="menu-item">
+                                <span>Bruschetta</span>
+                                <span class="price">₱120</span>
+                            </div>
+                            <div class="menu-item">
+                                <span>Calamari</span>
+                                <span class="price">₱180</span>
+                            </div>
+                        </div>
+                        <div class="menu-category">
+                            <h4>Mains</h4>
+                            <div class="menu-item">
+                                <span>Grilled Salmon</span>
+                                <span class="price">₱320</span>
+                            </div>
+                            <div class="menu-item">
+                                <span>Beef Tenderloin</span>
+                                <span class="price">₱380</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="#" class="card-btn">View Full Menu</a>
+                </div>
+
+                <!-- Today's Specials -->
+                <div class="dashboard-card specials-card">
+                    <div class="card-header">
+                        <i class="fas fa-star card-icon"></i>
+                        <h3>Today's Specials</h3>
+                    </div>
+                    <div class="specials-list">
+                        <div class="special-item">
+                            <span class="special-name">Chef's Pasta</span>
+                            <span class="special-price">₱250</span>
+                            <div class="special-desc">Homemade pasta with truffle oil</div>
+                        </div>
+                        <div class="special-item">
+                            <span class="special-name">Wine Pairing</span>
+                            <span class="special-price">₱350</span>
+                            <div class="special-desc">3-course meal with wine</div>
+                        </div>
+                        <div class="special-item">
+                            <span class="special-name">Grilled Salmon</span>
+                            <span class="special-price">₱420</span>
+                            <div class="special-desc">Fresh salmon with lemon butter sauce</div>
+                        </div>
+                    </div>
+                    <a href="#" class="card-btn">View All Specials</a>
+                </div>
+
+                <!-- Reservations -->
+                <div class="dashboard-card reservation-card">
+                    <div class="card-header">
+                        <i class="far fa-calendar-alt card-icon"></i>
+                        <h3>Make a Reservation</h3>
+                    </div>
+                    <div class="reservation-form">
+                        <div class="form-group">
+                            <label for="reservation-date">Date</label>
+                            <input type="date" id="reservation-date">
+                        </div>
+                        <div class="form-group">
+                            <label for="reservation-time">Time</label>
+                            <input type="time" id="reservation-time">
+                        </div>
+                        <div class="form-group">
+                            <label for="guests">Guests</label>
+                            <select id="guests">
+                                <option>1 person</option>
+                                <option>2 people</option>
+                                <option>3 people</option>
+                                <option>4 people</option>
+                                <option>5+ people</option>
+                            </select>
+                        </div>
+                    </div>
+                    <a href="#" class="card-btn">Book Table</a>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="dashboard-card quick-actions">
+                    <div class="card-header">
+                        <i class="fas fa-bolt card-icon"></i>
+                        <h3>Quick Actions</h3>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn">
+                            <i class="fas fa-wine-glass-alt"></i>
+                            <span>Order Drinks</span>
+                        </button>
+                        <button class="action-btn">
+                            <i class="fas fa-utensils"></i>
+                            <span>Order Food</span>
+                        </button>
+                        <button class="action-btn">
+                            <i class="fas fa-concierge-bell"></i>
+                            <span>Call Waiter</span>
+                        </button>
+                        <button class="action-btn">
+                            <i class="fas fa-receipt"></i>
+                            <span>Request Bill</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 RestoBytes. All rights reserved.</p>
+    </footer>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

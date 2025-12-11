@@ -12,7 +12,7 @@
     navUl.innerHTML = ''
 
     // always show Home
-    navUl.appendChild(makeLi('Home', 'index.html'))
+    navUl.appendChild(makeLi('Home', 'home.html'))
 
     if (page === 'login.html' || page === 'login') {
       navUl.appendChild(makeLi('Register', 'register.html'))
@@ -38,7 +38,7 @@
         sessionStorage.removeItem('username')
 
         fetch('php/logout.php', { method: 'POST' })
-            .then(() => window.location.href = 'index.html');
+            .then(() => window.location.href = 'home.html');
       })
       li.appendChild(a)
       navUl.appendChild(li)

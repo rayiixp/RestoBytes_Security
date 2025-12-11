@@ -4,7 +4,7 @@ require_once 'config.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Content-Type: application/json');
 
-    $username = sanitizeInput($_POST['username']);
+    $id_number = sanitizeInput($_POST['id_number']);
     $question = sanitizeInput($_POST['question']);
     $answer = sanitizeInput($_POST['answer']);
     $re_answer = sanitizeInput($_POST['re_answer']);
@@ -15,14 +15,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
-        $stmt = $pdo->prepare("SELECT id, $question FROM users WHERE username = ?");
-        $stmt->execute([$username]);
+        $stmt = $pdo->prepare("SELECT id, $question FROM users WHERE id_no = ?");
+        $stmt->execute([$id_number]);
         $user = $stmt->fetch();
 
         if ($user && strtolower($user[$question]) === strtolower($answer)) {
-            echo json_encode(['success' => true, 'username' => $username]);
+            echo json_encode(['success' => true, 'id_number' => $id_number]);
         } else {
-            echo json_encode(['success' => false, 'message' => 'Invalid username or answer']);
+            echo json_encode(['success' => false, 'message' => 'Invalid ID Number or answer']);
         }
     } catch (PDOException $e) {
         echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);

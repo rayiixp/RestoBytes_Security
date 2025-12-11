@@ -84,8 +84,8 @@ document.addEventListener("DOMContentLoaded", () => {
           sessionStorage.setItem("isLoggedIn", "true")
           sessionStorage.setItem("username", username)
 
-          // Redirect to index or dashboard
-          window.location.href = 'index.html'
+          // Redirect to dashboard after successful login
+          window.location.href = 'dashboard.html'
         } else {
           // Handle server-provided info (failedAttempts, lockout)
           failedAttempts++
@@ -111,8 +111,20 @@ document.addEventListener("DOMContentLoaded", () => {
               beginLockout(lockoutDuration)
           }
 
-          const msg = data && data.message ? data.message : 'Invalid username or password'
-          document.getElementById("username-error").textContent = msg
+          // Clear previous errors
+          document.getElementById("username-error").textContent = ''
+          document.getElementById("password-error").textContent = ''
+          
+          // Show appropriate error message based on error type
+          if (data.error_type === 'invalid_username') {
+            document.getElementById("username-error").textContent = data.message;
+          } else if (data.error_type === 'invalid_password') {
+            document.getElementById("password-error").textContent = data.message;
+          } else {
+            // Fallback for generic errors
+            const msg = data && data.message ? data.message : 'Invalid username or password';
+            document.getElementById("username-error").textContent = msg;
+          }
         }
       })
       .catch((err) => {
@@ -149,6 +161,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (cooldown.intervalId) { clearInterval(cooldown.intervalId); cooldown.intervalId = null }
     cooldown.active = true
     cooldown.remaining = Math.max(1, Math.round(seconds))
+    
+    // Disable back button when lockout begins
+    disableBackButton()
+    
     renderLockout()
     cooldown.intervalId = setInterval(() => {
       cooldown.remaining -= 1
@@ -192,10 +208,17 @@ document.addEventListener("DOMContentLoaded", () => {
       .catch(() => {})
   }
 
-  // Disable back button
-  history.pushState(null, null, location.href)
-  window.onpopstate = () => {
-    history.go(1)
+  // Function to disable back button
+  function disableBackButton() {
+    history.pushState(null, null, location.href)
+    window.onpopstate = () => {
+      history.go(1)
+    }
+  }
+  
+  // Disable back button on page load if we're in a lockout
+  if (cooldown.active) {
+    disableBackButton()
   }
   const togglePasswordIcon = document.getElementById("toggle-password");
 

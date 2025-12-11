@@ -50,9 +50,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['lockout_until'] = time() + $lockoutSeconds;
             }
 
+            // Determine if username exists
+            $userExists = $user !== false;
+            
             echo json_encode([
                 'success' => false,
-                'message' => 'Invalid username or password',
+                'error_type' => $userExists ? 'invalid_password' : 'invalid_username',
+                'message' => $userExists ? 'Incorrect password' : 'Username not found',
                 'failed_attempts' => $failed,
                 'lockout_seconds' => $lockoutSeconds
             ]);

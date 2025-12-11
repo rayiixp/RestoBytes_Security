@@ -4,55 +4,39 @@ document.addEventListener("DOMContentLoaded", () => {
     const accountInfo = document.getElementById("account-info");
     const authQuestions = document.getElementById("auth-questions");
 
-    // Auto-save functionality
-    const STORAGE_KEY = "register_form_data";
+    const previousValues = {};
 
-    function saveFormData() {
-        const formData = {};
-        const inputs = form.querySelectorAll('input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="number"], select');
-        
-        inputs.forEach(input => {
-            if (input.name && input.value) {
-                formData[input.name] = input.value;
-            }
-        });
-        
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
-    }
+    // Removed auto-save functionality
 
-    function loadFormData() {
-        const savedData = localStorage.getItem(STORAGE_KEY);
-        if (savedData) {
-            try {
-                const formData = JSON.parse(savedData);
-                
-                Object.keys(formData).forEach(fieldName => {
-                    const input = form.querySelector(`[name="${fieldName}"]`);
-                    if (input && formData[fieldName]) {
-                        input.value = formData[fieldName];
-                        
-                        // Trigger change event for special fields
-                        if (fieldName === 'birthdate') {
-                            calculateAge();
-                        }
-                        if (fieldName === 'extension_name' && formData[fieldName] === 'I') {
-                            document.getElementById('other-extension').style.display = 'block';
-                            document.getElementById('other-extension').required = true;
-                        }
+    // Generate and set auto-increment ID
+    function generateAndSetId() {
+        const idInput = document.getElementById("id-no");
+        if (idInput && !idInput.value) {
+            fetch('php/generate_id.php')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
                     }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success && data.id) {
+                        idInput.value = data.id;
+                        idInput.placeholder = data.id;
+                    } else {
+                        console.error('Failed to generate ID:', data.message);
+                        idInput.placeholder = "Error generating ID";
+                    }
+                })
+                .catch(error => {
+                    console.error('Error generating ID:', error);
+                    idInput.placeholder = "Error generating ID";
                 });
-            } catch (error) {
-                console.error('Error loading saved form data:', error);
-            }
         }
     }
 
-    function clearFormData() {
-        localStorage.removeItem(STORAGE_KEY);
-    }
-
-    // Load saved data on page load
-    loadFormData();
+    // Generate ID on page load
+    generateAndSetId();
 
     const nextToAccountBtn = document.getElementById("next-to-account");
     const prevToInfoBtn = document.getElementById("prev-to-info");
@@ -134,11 +118,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function calculateAge() {
         const birthdateValue = birthdateInput.value;
+        const ageError = document.getElementById("age-error");
         
         if (!birthdateValue) {
             ageInput.value = "";
-            document.getElementById("age-error").textContent = "";
-            return;
+            ageError.textContent = "";
+            return false;
         }
         
         const birthDate = new Date(birthdateValue);
@@ -146,9 +131,9 @@ document.addEventListener("DOMContentLoaded", () => {
         
         // Check if birthdate is in the future
         if (birthDate > today) {
-            ageInput.value = "";
-            document.getElementById("age-error").textContent = "Birthdate cannot be in the future";
-            return;
+            ageInput.value = "0";
+            ageError.textContent = "Birthdate cannot be in the future";
+            return false;
         }
         
         // Calculate age
@@ -163,18 +148,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Validate age
         if (age < 0) {
-            document.getElementById("age-error").textContent = "Invalid birthdate";
+            ageError.textContent = "Please enter a valid birthdate";
+            return false;
         } else if (age < 18) {
-            document.getElementById("age-error").textContent = "Must be 18 years or older";
+            ageError.textContent = "Must be 18 years or older";
+            return false;
         } else if (age > 120) {
-            document.getElementById("age-error").textContent = "Please enter a valid birthdate";
+            ageError.textContent = "Please enter a valid birthdate";
+            return false;
         } else {
-            document.getElementById("age-error").textContent = "";
+            ageError.textContent = "";
+            return true;
         }
     }
 
-    birthdateInput.addEventListener("change", calculateAge);
-    birthdateInput.addEventListener("input", calculateAge);
+    birthdateInput.addEventListener("change", () => {
+        calculateAge();
+    });
+    
+    birthdateInput.addEventListener("input", () => {
+        calculateAge();
+    });
 
     passwordInput.addEventListener("input", function () {
         const password = this.value;
@@ -189,11 +183,10 @@ document.addEventListener("DOMContentLoaded", () => {
     inputs.forEach((input) => {
         input.addEventListener("input", function () {
             validateField(this);
-            saveFormData(); // Auto-save on input change
         });
         
         input.addEventListener("change", function () {
-            saveFormData(); // Auto-save on change event
+            validateField(this);
         });
     });
 
@@ -244,7 +237,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .then((resp) => resp.json())
             .then((data) => {
                 if (data && data.success) {
-                    clearFormData(); // Clear saved data on successful registration
+                    // Registration successful
                     showServerMessage(data.message || 'Registration successful', true);
                     setTimeout(() => {
                         window.location.href = 'login.html';
@@ -297,55 +290,55 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function validateField(field) {
-        const value = field.value.trim();
+        const value = field.value;
         const fieldName = field.name;
         const errorElementId = getErrorElementId(fieldName);
         const errorElement = document.getElementById(errorElementId);
 
         if (!errorElement) return;
 
+        const previousValue = previousValues[fieldName] || "";
+        previousValues[fieldName] = value;
+
         let errorMessage = "";
 
         if (["first_name", "middle_name", "last_name"].includes(fieldName)) {
-            errorMessage = validateName(value, fieldName);
+            errorMessage = validateName(value, fieldName, previousValue);
         }
-        if (fieldName === "other_extension") {
-            errorMessage = validateOtherExtension(value);
+        else if (fieldName === "other_extension") {
+            errorMessage = validateOtherExtension(value, previousValue);
         }
-        if (fieldName === "id_no") {
-            errorMessage = validateIdNumber(value);
+        else if (fieldName === "id_no") {
+            errorMessage = validateIdNumber(value, previousValue);
         }
-        if (["street", "barangay", "city", "province", "country"].includes(fieldName)) {
-            errorMessage = validateAddressField(value, fieldName);
+        else if (["street", "barangay", "city", "province", "country"].includes(fieldName)) {
+            errorMessage = validateAddressField(value, fieldName, previousValue);
         }
-        if (fieldName === "zipcode") {
-            errorMessage = validateZipCode(value);
+        else if (fieldName === "zipcode") {
+            errorMessage = validateZipCode(value, previousValue);
         }
-        if (fieldName === "email") {
-            errorMessage = validateEmail(value);
+        else if (fieldName === "email") {
+            errorMessage = validateEmail(value, previousValue);
         }
-        if (fieldName === "birthdate" && !value) {
+        else if (fieldName === "birthdate" && !value) {
             errorMessage = "Birthdate is required";
         }
-        if (fieldName === "age" && !field.value) {
+        else if (fieldName === "age" && !field.value) {
             errorMessage = "Age is required";
         }
-        if (fieldName === "username" && !value) {
-            errorMessage = "Username is required";
+        else if (fieldName === "username") {
+            errorMessage = validateUsername(value, previousValue);
         }
-        if (fieldName === "age" && !field.value) {
-            errorMessage = "Age is required";
-        }
-        if (fieldName === "password") {
+        else if (fieldName === "password") {
             errorMessage = validatePassword(value);
         }
-        if (fieldName === "re_password") {
+        else if (fieldName === "re_password") {
             errorMessage = validateRePassword(value);
         }
-        if (["question1", "question2", "question3"].includes(fieldName)) {
+        else if (["question1", "question2", "question3"].includes(fieldName)) {
             errorMessage = validateAuthQuestion(value, fieldName);
         }
-        if (field.tagName === 'SELECT' && !value && field.hasAttribute('required')) {
+        else if (field.tagName === 'SELECT' && !value && field.hasAttribute('required')) {
             if(fieldName === 'sex') {
                 errorMessage = "Sex is required";
             } else {
@@ -365,21 +358,63 @@ document.addEventListener("DOMContentLoaded", () => {
         errorElement.textContent = errorMessage;
     }
 
-    function validateName(value, fieldName) {
+    function validateName(value, fieldName, previousValue = "") {
         const isOptional = fieldName === "middle_name";
+        const trimmedValue = value.trim();
         
-        if (!value && !isOptional) {
+        if (!trimmedValue && !isOptional) {
             if (fieldName === 'first_name') return "First name is required";
             if (fieldName === 'last_name') return "Last name is required";
         }
-        if (!value && isOptional) return "";
+        if (!trimmedValue && isOptional) return "";
         
-        if (/\d/.test(value)) return "Numbers are not allowed";
-        if (/[^a-zA-Z\s]/.test(value)) return "Special characters are not allowed";
+        if (/^\s/.test(value)) return "Input cannot start with a space";
         if (/\s{2,}/.test(value)) return "Double spaces are not allowed";
-        if (value === value.toUpperCase() && value.length > 1) return "All capital letters are not allowed";
-        if (/(.)\1{2,}/i.test(value)) return "Three consecutive same letters are not allowed";
-        const words = value.split(" ");
+        
+        let newlyAddedChar = '';
+        let newCharIndex = -1;
+        if (value.length > previousValue.length) {
+            for (let i = 0; i < value.length; i++) {
+                if (i >= previousValue.length || value[i] !== previousValue[i]) {
+                    newlyAddedChar = value[i];
+                    newCharIndex = i;
+                    break;
+                }
+            }
+        }
+        
+        if (newlyAddedChar) {
+            if (/\d/.test(newlyAddedChar)) {
+                return "Numbers are not allowed";
+            }
+            if (/[^a-zA-Z\s\d]/.test(newlyAddedChar)) {
+                return "Special characters are not allowed";
+            }
+            
+            if (newCharIndex >= 2) {
+                if (value[newCharIndex].toLowerCase() === value[newCharIndex - 1].toLowerCase() && 
+                    value[newCharIndex].toLowerCase() === value[newCharIndex - 2].toLowerCase()) {
+                    return "Three consecutive same letters are not allowed";
+                }
+            }
+        }
+        
+        let hasNumbers = /\d/.test(trimmedValue);
+        let hasSpecialChars = /[^a-zA-Z\s\d]/.test(trimmedValue);
+        
+        if (hasSpecialChars) {
+            return "Special characters are not allowed";
+        }
+        if (hasNumbers) {
+            return "Numbers are not allowed";
+        }
+        
+        if (trimmedValue.length < 2) return "Minimum of 2 characters required";
+        if (trimmedValue.length > 25) return "Maximum of 25 characters allowed";
+        if (trimmedValue === trimmedValue.toUpperCase() && trimmedValue.length > 1) return "All capital letters are not allowed";
+        if (/(.)\1{2,}/i.test(trimmedValue)) return "Three consecutive same letters are not allowed";
+        
+        const words = trimmedValue.split(" ");
         for (const word of words) {
             if (word.length > 0 && word[0] !== word[0].toUpperCase()) {
                 return "First letter of each word must be capitalized";
@@ -391,55 +426,212 @@ document.addEventListener("DOMContentLoaded", () => {
         return "";
     }
 
-    function validateIdNumber(value) {
-        if (!value) return "ID Number is required";
+    function validateIdNumber(value, previousValue = "") {
+        const trimmedValue = value.trim();
+        if (!trimmedValue) return "ID Number is required";
+        if (/^\s/.test(value)) return "Input cannot start with a space";
+        if (/\s/.test(trimmedValue)) return "Spaces are not allowed";
+        
+        let newlyAddedChar = '';
+        if (value.length > previousValue.length) {
+            for (let i = 0; i < value.length; i++) {
+                if (i >= previousValue.length || value[i] !== previousValue[i]) {
+                    newlyAddedChar = value[i];
+                    break;
+                }
+            }
+        }
+        
+        if (newlyAddedChar && !/[\d-]/.test(newlyAddedChar)) {
+            return "Only numbers and dash (-) are allowed";
+        }
+        
+        for (let i = 0; i < trimmedValue.length; i++) {
+            if (!/[\d-]/.test(trimmedValue[i])) {
+                return "Only numbers and dash (-) are allowed";
+            }
+        }
+        
+        if (!trimmedValue.includes('-')) return "ID Number must include a dash (-)";
         const pattern = /^\d{4}-\d{4}$/;
-        if (!pattern.test(value)) return "ID Number must be in format xxxx-xxxx";
+        if (!pattern.test(trimmedValue)) return "ID Number must be in format xxxx-xxxx";
         return "";
     }
 
-    function validateAddressField(value, fieldName) {
-        if (!value) return `${fieldName.charAt(0).toUpperCase() + fieldName.slice(1)} is required`;
-        if (value.length < 2) return `${fieldName.charAt(0).toUpperCase() + fieldName.slice(1)} must be at least 2 characters`;
+    function validateAddressField(value, fieldName, previousValue = "") {
+        const trimmedValue = value.trim();
         
-        // Check for double spaces
+        if (!trimmedValue) return `${fieldName.charAt(0).toUpperCase() + fieldName.slice(1)} is required`;
+        
+        if (/^\s/.test(value)) return "Input cannot start with a space";
         if (/\s{2,}/.test(value)) return "Double spaces are not allowed";
         
-        // Numbers not allowed in barangay, city, province, and country
         if (["barangay", "city", "province", "country"].includes(fieldName)) {
-            if (/\d/.test(value)) return "Numbers are not allowed";
-            if (/[^a-zA-Z\s.-]/.test(value)) return "Special characters are not allowed";
-        } else {
-            // For street field, numbers are allowed
-            if (/[^a-zA-Z0-9\s.-]/.test(value)) return "Special characters are not allowed";
+            let newlyAddedChar = '';
+            if (value.length > previousValue.length) {
+                for (let i = 0; i < value.length; i++) {
+                    if (i >= previousValue.length || value[i] !== previousValue[i]) {
+                        newlyAddedChar = value[i];
+                        break;
+                    }
+                }
+            }
+            
+            if (newlyAddedChar) {
+                if (/\d/.test(newlyAddedChar)) {
+                    return "Numbers are not allowed";
+                }
+                if (/[^a-zA-Z\s.\d-]/.test(newlyAddedChar)) {
+                    return "Special characters are not allowed";
+                }
+            }
+            
+            let hasNumbers = /\d/.test(trimmedValue);
+            let hasSpecialChars = /[^a-zA-Z\s.\d-]/.test(trimmedValue);
+            
+            if (hasSpecialChars) {
+                return "Special characters are not allowed";
+            }
+            if (hasNumbers) {
+                return "Numbers are not allowed";
+            }
+        } else if (fieldName !== 'street') {
+            if (/[^a-zA-Z0-9\s.-]/.test(trimmedValue)) return "Special characters are not allowed";
         }
         
-        // Check capitalization for all words
-        const words = value.split(" ");
-        for (const word of words) {
-            if (word.length > 0 && word[0] !== word[0].toUpperCase()) {
-                return "First letter of each word must be capitalized";
+        if (fieldName !== 'zip_code' && trimmedValue.length < 2) return "Minimum of 2 characters required";
+        
+        if (/([a-zA-Z])\1{2}(?!\1)/i.test(trimmedValue)) {
+            return "Three consecutive same letters are not allowed";
+        }
+        
+        if (fieldName === "street" && trimmedValue.length > 40) {
+            return "Maximum of 40 characters allowed";
+        }
+        if (fieldName === "barangay" && trimmedValue.length > 40) {
+            return "Maximum of 40 characters allowed";
+        }
+        if (fieldName === "city" && trimmedValue.length > 25) {
+            return "Maximum of 25 characters allowed";
+        }
+        if (fieldName === "province" && trimmedValue.length > 20) {
+            return "Maximum of 20 characters allowed";
+        }
+        
+        if (fieldName === "street") {
+            const purokRegex = /^Purok\s+\d+$/i;
+            const streetRegex = /^(?:[A-Z][a-z]+|\d+)(?:\s+[A-Za-z0-9]+)*\s+(?:Street|Avenue|Boulevard|Road|Drive|Lane|Court)$/i;
+            
+            if (!purokRegex.test(trimmedValue) && !streetRegex.test(trimmedValue)) {
+                return "Invalid format. Use 'Purok 1' for purok, or '123 Street' or 'Curato Street' for street address";
             }
-            if (word.length > 1 && word.slice(1) !== word.slice(1).toLowerCase()) {
-                return "Only first letter should be capitalized";
+            
+            if (!purokRegex.test(trimmedValue)) {
+                const streetSuffixes = [
+                    'Street', 'Avenue', 'Boulevard', 'Road', 'Drive', 'Lane', 'Court'
+                ];
+                const words = trimmedValue.split(' ');
+                const lastWord = words[words.length - 1];
+                const secondLastWord = words.length > 1 ? words[words.length - 2] : '';
+                
+                const hasValidSuffix = streetSuffixes.includes(lastWord) || 
+                                     (words.length > 1 && streetSuffixes.includes(`${secondLastWord} ${lastWord}`));
+                
+                if (!hasValidSuffix) {
+                    return "Street address should include a valid suffix (e.g., St, St., Street, Ave, etc.)";
+                }
+            }
+        }
+        
+        // Check capitalization for all words (except for street field which has its own validation)
+        if (fieldName !== 'street') {
+            const words = value.split(" ");
+            for (const word of words) {
+                if (word.length > 0 && word[0] !== word[0].toUpperCase()) {
+                    return "First letter of each word must be capitalized";
+                }
+                if (word.length > 1 && word.slice(1) !== word.slice(1).toLowerCase()) {
+                    return "Only first letter should be capitalized";
+                }
             }
         }
         
         return "";
     }
 
-    function validateZipCode(value) {
-        if (!value) return "Zip Code is required";
-        if (/[a-zA-Z]/.test(value)) return "Letters are not allowed";
-        if (/[^0-9]/.test(value)) return "Special characters are not allowed";
-        if (value && !/^\d{4,6}$/.test(value)) return "Zip code must be 4-6 digits";
+    function validateZipCode(value, previousValue = "") {
+        const trimmedValue = value.trim();
+        if (!trimmedValue) return "Zip Code is required";
+        if (/^\s/.test(value)) return "Input cannot start with a space";
+        if (/\s/.test(trimmedValue)) return "Spaces are not allowed";
+        
+        let newlyAddedChar = '';
+        if (value.length > previousValue.length) {
+            for (let i = 0; i < value.length; i++) {
+                if (i >= previousValue.length || value[i] !== previousValue[i]) {
+                    newlyAddedChar = value[i];
+                    break;
+                }
+            }
+        }
+        
+        if (newlyAddedChar && !/[0-9]/.test(newlyAddedChar)) {
+            return "Only numbers are allowed";
+        }
+        
+        for (let i = 0; i < trimmedValue.length; i++) {
+            if (!/[0-9]/.test(trimmedValue[i])) {
+                return "Only numbers are allowed";
+            }
+        }
+        
+        if (trimmedValue.length < 4) return "Zip code must be exactly 4 digits";
+        if (trimmedValue.length > 4) return "Zip code must be exactly 4 digits";
         return "";
     }
 
     function validateEmail(value) {
         if (!value) return "Email is required";
+        if (value.length > 40) return "Maximum of 40 characters allowed";
+        
+        // Check for three consecutive same letters
+        if (/([a-zA-Z])\1{2,}/i.test(value)) {
+            return "Three consecutive same letters are not allowed";
+        }
+        
         const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!pattern.test(value)) return "Invalid email format";
+        return "";
+    }
+
+    function validateUsername(value, previousValue = "") {
+        const trimmedValue = value.trim();
+        
+        if (!trimmedValue) return "Username is required";
+        
+        if (/^\s/.test(value)) return "Input cannot start with a space";
+        if (/\s{2,}/.test(value)) return "Double spaces are not allowed";
+        
+        // Check for capital letters first
+        if (/[A-Z]/.test(trimmedValue)) return "Capital letters are not allowed in username";
+        
+        // Check for spaces in username
+        if (/\s/.test(trimmedValue)) return "Spaces are not allowed in username";
+        
+        // Enforce firstname.lastname format (all lowercase, only one dot, no special chars)
+        if (!/^[a-z]+\.[a-z]+$/.test(trimmedValue)) {
+            return "Username must be in format: firstname.lastname";
+        }
+        
+        // Check length
+        if (trimmedValue.length < 3) return "Username must be at least 3 characters";
+        if (trimmedValue.length > 30) return "Maximum of 30 characters allowed";
+        
+        // Check for three consecutive same letters
+        if (/([a-z])\1{2,}/.test(trimmedValue)) {
+            return "Three consecutive same letters are not allowed";
+        }
+        
         return "";
     }
 
@@ -466,28 +658,49 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function validateOtherExtension(value) {
         if (!value) return "Other extension is required";
-        if (/\d/.test(value)) return "Numbers are not allowed";
-        if (/[^a-zA-Z\s.]/.test(value)) return "Special characters are not allowed";
-        if (value !== value.toUpperCase()) return "All letters must be capitalized";
+        // Limit to 3 characters maximum
+        if (value.length > 3) return "Maximum of 3 characters allowed";
+        // Only allow Roman numerals I, II, III, IV, V, VI, VII, VIII, IX, X (1-10)
+        if (!/^[IVX]+$/.test(value)) return "Extension name must be a Roman numeral (e.g., II, III, IV)";
+        // Validate the Roman numeral is between I and X (1-10)
+        const romanToNum = {I:1, V:5, X:10};
+        let num = 0;
+        let prev = 0;
+        
+        for (let i = value.length - 1; i >= 0; i--) {
+            const current = romanToNum[value[i]];
+            if (current < prev) {
+                num -= current;
+            } else {
+                num += current;
+            }
+            prev = current;
+        }
+        
+        if (num < 1 || num > 10) {
+            return "Only I to X are allowed";
+        }
+        
         return "";
     }
 
     function checkPasswordStrength(password) {
+        if (password.length === 0) {
+            return { text: "", class: "" };
+        }
+        if (password.length < 8) {
+            return { text: "Weak", class: "weak" };
+        }
+        
         const hasLetters = /[a-zA-Z]/.test(password);
         const hasNumbers = /\d/.test(password);
         const hasSymbols = /[^a-zA-Z\d]/.test(password);
 
-        if (password.length === 0) {
-            return { text: "", class: "" };
-        }
         if (hasLetters && hasNumbers && hasSymbols) {
             return { text: "Strong", class: "strong" };
         }
-        if (hasLetters && hasNumbers) {
+        if ((hasLetters && hasNumbers) || (hasLetters && hasSymbols) || (hasNumbers && hasSymbols)) {
             return { text: "Medium", class: "medium" };
-        }
-        if (hasLetters) {
-            return { text: "Weak", class: "weak" };
         }
         return { text: "Weak", class: "weak" };
     }
@@ -594,7 +807,18 @@ document.addEventListener("DOMContentLoaded", () => {
     function validateSection(section) {
         let isValid = true;
         const fields = section.querySelectorAll("input[required], select[required]");
+        
+        // Special handling for birthdate/age validation
+        if (section === infoSection && birthdateInput.value) {
+            if (!calculateAge()) {
+                isValid = false;
+            }
+        }
+        
         fields.forEach(field => {
+            // Skip age field as it's handled by calculateAge()
+            if (field.name === 'age') return;
+            
             validateField(field);
             const errorElementId = getErrorElementId(field.name);
             const errorElement = document.getElementById(errorElementId);

@@ -1,25 +1,31 @@
 <?php
 require_once 'config.php';
 
-header('Content-Type: application/json');
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    header('Content-Type: application/json');
+    $id_number = sanitizeInput($_POST['id_number']);
 
-$response = ['exists' => false];
-
-if (isset($_GET['id_no'])) {
-    $id_no = sanitizeInput($_GET['id_no']);
+    if (empty($id_number)) {
+        echo json_encode(['success' => false, 'message' => 'ID Number is required']);
+        exit;
+    }
 
     try {
         $stmt = $pdo->prepare("SELECT id FROM users WHERE id_no = ?");
-        $stmt->execute([$id_no]);
-
-        if ($stmt->rowCount() > 0) {
-            $response['exists'] = true;
+        $stmt->execute([$id_number]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if ($user) {
+            echo json_encode(['success' => true]);
+        } else {
+            echo json_encode(['success' => false, 'message' => 'ID Number not found']);
         }
-    } catch (PDOException $e) {
-        // You might want to log the error instead of outputting it
-        // For simplicity, we'll just ignore it in the response
+        
+    } catch(PDOException $e) {
+        echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
     }
+} else {
+    header("HTTP/1.1 404 Not Found");
+    echo 'Page not Found';
 }
-
-echo json_encode($response);
 ?>

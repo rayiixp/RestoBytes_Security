@@ -47,7 +47,7 @@
                         <div class="form-grid">
                             <div class="input-box">
                                 <label for="id-no">ID Number<span class="required">*</span></label>
-                                <input type="text" id="id-no" name="id_no" placeholder="xxxx-xxxx" required>
+                                <input type="text" id="id-no" name="id_no" placeholder="Generating..." readonly required>
                                 <span class="error-msg" id="id-error"></span>
                             </div>
                             <div class="input-box">
@@ -69,8 +69,8 @@
                                 <label for="extension-name">Extension Name<span class="required"> optional</span></label>
                                 <select id="extension-name" name="extension_name">
                                     <option value="">Select Extension</option>
-                                    <option value="Jr.">Jr.</option>
-                                    <option value="Sr.">Sr.</option>
+                                    <option value="Jr.">Jr</option>
+                                    <option value="Sr.">Sr</option>
                                     <option value="I">Other</option>
                                 </select>
                                 <input type="text" id="other-extension" name="other_extension" placeholder="Specify other extension" style="display:none;">
@@ -78,7 +78,7 @@
                             </div>
                             <div class="input-box">
                                 <label for="birthdate">Birthdate<span class="required">*</span></label>
-                                <input type="date" id="birthdate" name="birthdate" required>
+                                <input type="date" id="birthdate" name="birthdate" max="9999-12-31" required>
                                 <span class="error-msg" id="birth-error"></span>
                             </div>
                             <div class="input-box">
@@ -105,7 +105,7 @@
                         <div class="form-grid">
                             <div class="input-box">
                                 <label for="street">Purok/Street<span class="required">*</span></label>
-                                <input type="text" id="street" name="street" placeholder="Enter street/purok" required>
+                                <input type="text" id="street" name="street" placeholder="e.g., Purok 1, 123 Street/Curato Street" required>
                                 <span class="error-msg" id="street-error"></span>
                             </div>
                             <div class="input-box">
@@ -115,7 +115,7 @@
                             </div>
                             <div class="input-box">
                                 <label for="city">Municipal/City<span class="required">*</span></label>
-                                <input type="text" id="city" name="city" placeholder="Enter city/municipality" required>
+                                <input type="text" id="city" name="city" placeholder="Enter municipality/city" required>
                                 <span class="error-msg" id="city-error"></span>
                             </div>
                             <div class="input-box">
@@ -151,7 +151,7 @@
                     </div>
                     <div class="input-box">
                         <label for="username">Username<span class="required">*</span></label>
-                        <input type="text" id="username" name="username" placeholder="Enter your username" required>
+                        <input type="text" id="username" name="username" placeholder="Enter your username (e.g., firstname.lastname)" required>
                         <span class="error-msg" id="username-error"></span>
                     </div>
                     <div class="input-box">
